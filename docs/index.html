@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For You</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#000;color:#fff;overflow:hidden;font-family:system-ui,-apple-system,Segoe UI,Roboto;zoom:0.6; /* Zoom کل صفحه */}
+.center{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.hidden{display:none}
+
+/* Input Page */
+h1{font-size:clamp(1.6rem,5vw,2.4rem);margin-bottom:16px}
+#inputBox{padding:10px 14px;font-size:clamp(0.9rem,3.5vw,1.2rem);border-radius:12px;border:2px solid crimson;background:#111;color:#fff;outline:none;width:min(86vw,320px);text-align:center;box-shadow:0 0 16px rgba(220,20,60,.6)}
+
+/* Story Text */
+#story p{max-width:min(88vw,720px);text-shadow:0 0 10px rgba(255,255,255,.25);font-size:clamp(1rem,4vw,1.6rem);line-height:1.7}
+
+/* Heart Canvas */
+#heart{
+  display:block;
+  width:100vw;
+  height:100vh;
+}
+
+/* Fade animation */
+.fadeZoom{animation:fadeZoom .9s ease forwards}
+@keyframes fadeZoom{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(1.06)}}
+
+/* Kiss stickers */
+.kiss{position:fixed;bottom:-40px;font-size:clamp(20px,6vw,28px);animation:kissUp 3.8s ease-in forwards}
+@keyframes kissUp{0%{transform:translateY(0) scale(.9);opacity:0}10%{opacity:1}100%{transform:translateY(-100vh) scale(1.2);opacity:0}}
+
+/* Button and drawer */
+#candyBtn{
+  position:fixed;top:calc(50% + 30vh); /* دقیق زیر قلب */
+  left:50%;transform:translateX(-50%);
+  z-index:5;padding:10px 16px;border-radius:14px;border:none;
+  cursor:pointer;background:rgba(255,255,255,.12);color:#fff;backdrop-filter:blur(6px);
+  font-size:clamp(1rem,3.5vw,1.2rem);
+}
+#drawer{
+  position:fixed;top:calc(50% + 36vh); /* زیر دکمه */
+  left:50%;transform:translateX(-50%);
+  width:80vw; max-width:300px;
+  background:rgba(0,0,0,.7);
+  padding:10px 14px;border-radius:12px;
+  box-shadow:0 0 18px rgba(255,0,90,.5);
+  display:none;color:#fff;font-size:clamp(0.9rem,3.5vw,1.2rem);
+}
+</style>
+</head>
+<body>
+
+<!-- PAGE 1 -->
+<div id="gate" class="center">
+  <h1>تو دختر کی هستی؟</h1>
+  <input id="inputBox" placeholder="اینجا بنویس..." autocomplete="off">
+</div>
+
+<!-- PAGE 2 -->
+<div id="story" class="center hidden">
+  <p id="text"></p>
+</div>
+
+<!-- PAGE 3 -->
+<canvas id="heart" class="hidden"></canvas>
+<button id="candyBtn" class="hidden">خرید پاستیل</button>
+<div id="drawer"></div>
+
+<script>
+const gate=document.getElementById("gate");
+const story=document.getElementById("story");
+const inputBox=document.getElementById("inputBox");
+const text=document.getElementById("text");
+const heart=document.getElementById("heart");
+const candyBtn=document.getElementById("candyBtn");
+const drawer=document.getElementById("drawer");
+
+const correctAnswer="پرهام";
+inputBox.addEventListener("input",e=>{
+  if(e.target.value.trim()===correctAnswer) setTimeout(startStory,500);
+});
+
+/* ===== Story Text ===== */
+const lines=[
+  "میدونم بعضی وقتا رو مخت میرم",
+  "ببخشید منو فسقلی مو فرفری",
+  "من خیلی دوست دارم و حاضر نیستم حتی یه دقیقه ناراحت شی و تمام تلاشمو میکنم همیشه خوشحال نگهت دارم مهیا جونم تقدیم بهت"
+
+];
+let li=0, ci=0;
+function startStory(){
+  gate.classList.add("hidden");
+  story.classList.remove("hidden");
+  typeLine();
+}
+function typeLine(){
+  if(li<lines.length){
+    if(ci<lines[li].length){
+      text.innerHTML+=lines[li][ci++]; setTimeout(typeLine,60);
+    }else{
+      text.innerHTML+="<br><br>"; li++; ci=0; setTimeout(typeLine,900);
+    }
+  }else{
+    setTimeout(()=>{ story.classList.add("fadeZoom"); setTimeout(showHeart,900); }, 3500);
+  }
+}
+
+/* ===== Heart Scene ===== */
+function showHeart(){
+  story.remove();
+  heart.classList.remove("hidden");
+  candyBtn.classList.remove("hidden");
+
+  candyBtn.onclick=()=>{
+    drawer.style.display="block";
+    typeDrawerText("اول بوس منو بده تا پاستیلتو بدم 😄❤️");
+  }
+
+  startKisses();
+  drawHeart();
+}
+
+/* ===== Drawer Text ===== */
+function typeDrawerText(txt){
+  drawer.innerHTML="";
+  let i=0;
+  function typeChar(){
+    if(i<txt.length){
+      drawer.innerHTML+=txt[i++];
+      setTimeout(typeChar,60);
+    }
+  }
+  typeChar();
+}
+
+/* ===== Kiss Stickers ===== */
+function startKisses(){
+  let n=0;
+  const iv=setInterval(()=>{
+    if(n++>22) return clearInterval(iv);
+    const k=document.createElement("div");
+    k.className="kiss"; k.textContent="💋";
+    k.style.left=`calc(50% + ${Math.random()*120-60}px)`; // داخل محدوده قلب
+    document.body.appendChild(k);
+    setTimeout(()=>k.remove(),4000);
+  },180);
+}
+
+/* ===== Canvas Heart ===== */
+function drawHeart(){
+  const c=heart,ctx=c.getContext("2d");
+  const dpr=devicePixelRatio||1;
+  c.width=c.offsetWidth*dpr;
+  c.height=c.offsetHeight*dpr;
+  ctx.scale(dpr,dpr);
+  let hue=0,beat=0;
+  const parts=[...Array(800)].map(()=>({
+    t:Math.random()*Math.PI*2,
+    s:Math.random()*2.2+.8,
+    v:Math.random()*0.02+.006,
+    d:Math.random()
+  }));
+  const aura=[...Array(160)].map(()=>({a:Math.random()*6.28,r:120+Math.random()*160,s:1+Math.random()*2}));
+  const heartF=t=>({x:16*Math.sin(t)**3,y:-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))});
+  function loop(){
+    ctx.clearRect(0,0,c.offsetWidth,c.offsetHeight);
+    ctx.save(); ctx.translate(c.offsetWidth/2,c.offsetHeight/2);
+    hue=(hue+.5)%360; beat+=.05;
+    const pulse=1+Math.sin(beat)*.06;
+
+    aura.forEach(p=>{
+      p.a+=.002;
+      ctx.fillStyle=`hsla(${hue},100%,60%,.14)`;
+      ctx.beginPath();
+      ctx.arc(Math.cos(p.a)*p.r,Math.sin(p.a)*p.r,p.s,0,6.28); ctx.fill();
+    });
+
+    parts.forEach(p=>{
+      p.t+=p.v;
+      const h=heartF(p.t);
+      ctx.shadowBlur=12*(1-p.d);
+      ctx.shadowColor=`hsl(${hue},100%,60%)`;
+      ctx.fillStyle=`hsl(${(hue+p.t*120)%360},100%,60%)`;
+      ctx.beginPath();
+      ctx.arc(h.x*22*pulse*(1+p.d*.12),h.y*22*pulse*(1+p.d*.12),p.s*(1-p.d*.5),0,6.28);
+      ctx.fill();
+    });
+
+    /* Name Mahya */
+    ctx.shadowBlur=12; ctx.fillStyle=`hsl(${hue},100%,70%)`;
+    ctx.font=`600 ${Math.min(c.offsetWidth*0.15,48)}px system-ui`;
+    ctx.textAlign="center"; ctx.fillText("Mahya",0,8);
+
+    ctx.restore(); requestAnimationFrame(loop);
+  }
+  loop();
+}
+</script>
+</body>
+</html>
